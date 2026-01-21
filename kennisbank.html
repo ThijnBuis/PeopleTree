@@ -1,0 +1,741 @@
+<!-- kennisbank.html (NIEUW) -->
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>PeopleTree • Kennisbank</title>
+  <style>
+    :root{
+      --bg:#f6fbf8;
+      --panel:#ffffff;
+      --text:#0f2a1f;
+      --muted:#577066;
+      --line:#d9ebe3;
+      --brand:#1f8a5b;
+      --brand2:#22a06a;
+      --brandSoft:#e7f6ef;
+      --shadow: 0 10px 30px rgba(16, 42, 31, .08);
+      --radius:18px;
+      --radiusSm:14px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 600px at 20% -10%, rgba(31,138,91,.18), transparent 55%),
+        radial-gradient(900px 500px at 95% 0%, rgba(34,160,106,.14), transparent 50%),
+        var(--bg);
+    }
+    a{color:inherit;text-decoration:none}
+
+    /* TOP NAV (weer boven, consistent) */
+    .topnav{
+      position:sticky; top:0; z-index:50;
+      background: rgba(255,255,255,.82);
+      backdrop-filter: blur(10px);
+      border-bottom:1px solid var(--line);
+      box-shadow: 0 8px 24px rgba(16,42,31,.06);
+    }
+    .topnav .wrap{
+      max-width:1200px;
+      margin:0 auto;
+      padding:14px 16px;
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      min-width: 210px;
+    }
+    .logo{
+      width:38px;height:38px;border-radius:14px;
+      background: linear-gradient(135deg, var(--brand), var(--brand2));
+      display:grid;place-items:center;
+      color:#fff;font-weight:900;letter-spacing:.5px;
+      box-shadow: 0 10px 20px rgba(31,138,91,.25);
+    }
+    .brand .name{line-height:1.1}
+    .brand .name b{display:block;font-size:14px}
+    .brand .name small{color:var(--muted);font-size:12px}
+
+    .nav{
+      display:flex; gap:8px; flex-wrap:wrap;
+      margin-left:10px;
+    }
+    .nav a{
+      display:flex; align-items:center; gap:8px;
+      padding:10px 12px;
+      border-radius: 999px;
+      border:1px solid transparent;
+      color:var(--muted);
+      background: rgba(255,255,255,.55);
+    }
+    .nav a:hover{border-color:var(--line); background: rgba(255,255,255,.9)}
+    .nav a.active{
+      color:var(--text);
+      border-color: rgba(31,138,91,.25);
+      background: var(--panel);
+      box-shadow: 0 10px 24px rgba(16, 42, 31, .06);
+    }
+
+    .actions{margin-left:auto; display:flex; gap:10px; align-items:center}
+    .input{
+      display:flex; align-items:center; gap:10px;
+      border:1px solid var(--line);
+      background: var(--panel);
+      border-radius: 999px;
+      padding:10px 12px;
+      min-width: 320px;
+    }
+    .input input{
+      border:none; outline:none; width:100%;
+      background:transparent;
+      font-size:13px;
+      color:var(--text);
+    }
+    .btn{
+      border:1px solid var(--line);
+      background: var(--panel);
+      border-radius: 999px;
+      padding:10px 12px;
+      font-size:13px;
+      cursor:pointer;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+    }
+    .btn.primary{
+      border-color: rgba(31,138,91,.28);
+      background: linear-gradient(135deg, rgba(31,138,91,.12), rgba(34,160,106,.10));
+    }
+    .btn:hover{box-shadow: 0 10px 24px rgba(16,42,31,.06)}
+
+    /* PAGE */
+    .page{
+      max-width:1200px;
+      margin:0 auto;
+      padding:16px;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+    }
+    .header{
+      display:flex; align-items:flex-end; justify-content:space-between;
+      gap:12px;
+    }
+    .header h1{margin:0;font-size:20px}
+    .header p{margin:4px 0 0 0;color:var(--muted);font-size:13px}
+
+    .card{
+      background: rgba(255,255,255,.82);
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding:14px;
+      backdrop-filter: blur(8px);
+    }
+
+    /* Overzichtelijker: "bibliotheek" met duidelijke secties */
+    .library{
+      display:grid;
+      grid-template-columns: 360px 1fr;
+      gap:14px;
+    }
+
+    .h3{margin:0 0 10px 0; font-size:15px}
+    .muted{color:var(--muted)}
+
+    /* Filters */
+    .filters{
+      display:flex; flex-wrap:wrap; gap:8px;
+      margin-top:10px;
+    }
+    .chip{
+      font-size:12px;
+      padding:8px 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.75);
+      color:var(--muted);
+      cursor:pointer;
+      user-select:none;
+    }
+    .chip.on{
+      background: var(--brandSoft);
+      border-color: rgba(31,138,91,.25);
+      color: var(--brand);
+      font-weight:800;
+    }
+
+    /* Collecties (voorafgaande jaren etc.) */
+    .collections{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:10px;
+      margin-top:12px;
+    }
+    .collection{
+      border:1px solid var(--line);
+      border-radius: var(--radiusSm);
+      background: var(--panel);
+      padding:12px;
+      cursor:pointer;
+      transition: transform .12s ease;
+    }
+    .collection:hover{transform: translateY(-1px); box-shadow: 0 10px 24px rgba(16,42,31,.06)}
+    .collection .top{display:flex; align-items:center; justify-content:space-between; gap:10px}
+    .collection b{font-size:13px}
+    .pill{
+      font-size:11px;
+      padding:4px 8px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      color:var(--muted);
+      background: rgba(255,255,255,.75);
+      white-space:nowrap;
+    }
+
+    /* Items list */
+    .items{
+      margin-top:12px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .item{
+      border:1px solid var(--line);
+      border-radius: var(--radiusSm);
+      background: var(--panel);
+      padding:12px;
+      cursor:pointer;
+      transition: transform .12s ease;
+    }
+    .item:hover{transform: translateY(-1px); box-shadow: 0 10px 24px rgba(16,42,31,.06)}
+    .item .top{display:flex; align-items:center; gap:10px}
+    .item .title{font-weight:900; font-size:13px}
+    .badge{
+      margin-left:auto;
+      font-size:11px;
+      padding:4px 8px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.75);
+      color:var(--muted);
+      white-space:nowrap;
+    }
+    .badge.doc{background: var(--brandSoft); border-color: rgba(31,138,91,.25); color:var(--brand); font-weight:800}
+    .badge.train{background: rgba(255,247,237,.9); border-color: rgba(180,83,9,.25); color:#b45309; font-weight:800}
+    .badge.lit{background: rgba(239,246,255,.9); border-color: rgba(37,99,235,.18); color:#1d4ed8; font-weight:800}
+    .badge.year{background: rgba(245,245,245,.95); border-color: rgba(0,0,0,.08); color:#111827; font-weight:800}
+
+    .item p{margin:6px 0 0 0; font-size:12px; color:var(--muted); line-height:1.35}
+
+    /* Viewer rechts */
+    .viewer h2{margin:0;font-size:18px}
+    .viewer .meta{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px}
+    .viewer .meta span{
+      font-size:11px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.75);
+      color:var(--muted);
+    }
+    .content{
+      margin-top:12px;
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.78);
+      padding:14px;
+      line-height:1.6;
+    }
+    .content h3{font-size:14px; margin:14px 0 8px}
+    .content ul{margin:8px 0 0 18px}
+    .content li{margin:6px 0; color:var(--muted)}
+    .callout{
+      margin-top:12px;
+      border-radius: 16px;
+      border:1px solid rgba(31,138,91,.22);
+      background: linear-gradient(135deg, rgba(31,138,91,.10), rgba(34,160,106,.08));
+      padding:12px;
+    }
+    .callout b{display:block; margin-bottom:6px}
+    .small{font-size:12px; color:var(--muted)}
+
+    /* Modal (optioneel full reading) */
+    .modal{
+      position:fixed; inset:0;
+      background: rgba(15,42,31,.45);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+      z-index:80;
+    }
+    .modal.on{display:flex}
+    .modal .box{
+      width:min(920px, 100%);
+      max-height: 86vh;
+      overflow:auto;
+      background: var(--panel);
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: 0 20px 60px rgba(0,0,0,.25);
+      padding:14px;
+    }
+    .modal .head{
+      display:flex; align-items:center; gap:10px;
+      position:sticky; top:0; background: var(--panel);
+      padding-bottom:10px; border-bottom:1px solid var(--line);
+      z-index:2;
+    }
+    .modal .head .spacer{margin-left:auto}
+    .iconbtn{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.9);
+      border-radius: 999px;
+      padding:10px 12px;
+      cursor:pointer;
+      font-size:13px;
+    }
+
+    @media (max-width: 1020px){
+      .library{grid-template-columns:1fr}
+      .actions{display:none}
+      .brand{min-width:auto}
+      .input{min-width:200px}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAV -->
+  <div class="topnav">
+    <div class="wrap">
+      <div class="brand">
+        <div class="logo">PT</div>
+        <div class="name">
+          <b>PeopleTree</b>
+          <small>Verbinden • Groei • Inzicht</small>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="hoofdnavigatie">
+        <a href="organisatie.html">🌳 Organisatie</a>
+        <a href="medewerkers.html">👥 Medewerkers</a>
+        <a href="ontwikkeling.html">📈 Ontwikkeling</a>
+        <a class="active" href="kennisbank.html">📚 Kennisbank</a>
+      </nav>
+
+      <div class="actions">
+        <div class="input" title="Zoek in kennisbank">
+          <span>🔎</span>
+          <input id="q" placeholder="Zoek: 'training', 'literatuur', '2024', 'AVG'…" />
+        </div>
+        <button class="btn primary" id="btnAdd">➕ Toevoegen</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="page">
+    <div class="header">
+      <div>
+        <h1>Kennisbank (bibliotheek)</h1>
+        <p>Alles op één plek: trainingen, literatuur, processen, en archief van voorafgaande jaren.</p>
+      </div>
+      <div class="pill">Structuur: Collecties → Items</div>
+    </div>
+
+    <section class="library">
+      <!-- LINKS: Collecties + Filters + Items -->
+      <aside class="card">
+        <div class="h3">Collecties</div>
+        <p class="muted" style="margin-top:-6px">Kies een collectie (bijv. Trainingen of Jaararchief).</p>
+
+        <div class="collections" id="collections">
+          <!-- injected -->
+        </div>
+
+        <div class="h3" style="margin-top:14px">Filter</div>
+        <div class="filters" id="filters">
+          <span class="chip on" data-type="all">Alles</span>
+          <span class="chip" data-type="doc">Documenten</span>
+          <span class="chip" data-type="train">Trainingen</span>
+          <span class="chip" data-type="lit">Literatuur</span>
+          <span class="chip" data-type="year">Jaararchief</span>
+        </div>
+
+        <div class="h3" style="margin-top:14px">Inhoud</div>
+        <div class="items" id="items"></div>
+      </aside>
+
+      <!-- RECHTS: Viewer -->
+      <section class="card viewer">
+        <h2 id="vTitle">Selecteer een item</h2>
+        <p class="muted" style="margin-top:6px" id="vHint">Klik links op een item om de inhoud te openen.</p>
+
+        <div class="callout">
+          <b>Waarom dit overzichtelijk is</b>
+          <div class="small">
+            Je werkt met “collecties” (Trainingen, Literatuur, Processen, Jaararchief). Zo blijft alles vindbaar.
+          </div>
+        </div>
+
+        <div id="viewer" style="display:none">
+          <div class="meta" id="vMeta"></div>
+          <div class="content" id="vContent"></div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <!-- MODAL (full view) -->
+  <div class="modal" id="modal">
+    <div class="box">
+      <div class="head">
+        <strong id="mTitle">Item</strong>
+        <div class="spacer"></div>
+        <button class="iconbtn" id="mCopy">📋 Kopieer</button>
+        <button class="iconbtn" id="mClose">✖ Sluiten</button>
+      </div>
+      <div style="padding-top:10px">
+        <div class="meta" id="mMeta"></div>
+        <div class="content" id="mContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Data model: collecties -> items
+    const DATA = {
+      collections: [
+        { id:"trainingen", name:"Trainingen", desc:"Alle trainingen, leerpaden en templates.", count:18, icon:"🎓" },
+        { id:"literatuur", name:"Literatuur", desc:"Boeken, samenvattingen en artikelen.", count:26, icon:"📖" },
+        { id:"processen", name:"Processen", desc:"HR-processen, onboarding, reviews, policies.", count:14, icon:"🧩" },
+        { id:"jaararchief", name:"Jaararchief", desc:"Voorafgaande jaren (rapporten, projecten, evaluaties).", count:6, icon:"🗂️" }
+      ],
+      items: [
+        // Trainingen
+        {
+          id:"t-avg",
+          collection:"trainingen",
+          type:"train",
+          title:"Training: AVG & Privacy basis",
+          meta:["Verplicht","Jaarlijks","60 min"],
+          summary:"Basis AVG, dataminimalisatie, rollen & rechten, logging.",
+          content: `
+            <h3>Doel</h3>
+            <ul>
+              <li>Bewustwording privacy in HR-context</li>
+              <li>Wat mag je vastleggen (en wat niet)?</li>
+              <li>Hoe PeopleTree privacy-by-design toepast</li>
+            </ul>
+            <h3>Onderwerpen</h3>
+            <ul>
+              <li>Dataminimalisatie & doelbinding</li>
+              <li>Least privilege (rollen & rechten)</li>
+              <li>Audit logging & transparantie</li>
+            </ul>
+          `
+        },
+        {
+          id:"t-onboarding-fo",
+          collection:"trainingen",
+          type:"train",
+          title:"Leerpad: Onboarding Front Office",
+          meta:["Nieuw","Checklist","2 weken"],
+          summary:"Stappenplan + verplichte modules + buddy momenten.",
+          content: `
+            <h3>Opbouw</h3>
+            <ul>
+              <li>Week 1: systemen, service basics, team</li>
+              <li>Week 2: escalaties, klachten, zelfstandigheid</li>
+            </ul>
+            <h3>Bijlagen</h3>
+            <ul>
+              <li>Checklist eerste dag</li>
+              <li>Buddy vragenlijst</li>
+            </ul>
+          `
+        },
+
+        // Literatuur
+        {
+          id:"l-drive",
+          collection:"literatuur",
+          type:"lit",
+          title:"Boek: Drive — Daniel Pink (samenvatting)",
+          meta:["Motivatie","Autonomie","Zingeving"],
+          summary:"Praktisch toepasbaar in leerpaden en groei gesprekken.",
+          content: `
+            <h3>Kern</h3>
+            <ul>
+              <li>Autonomie: keuzevrijheid en ownership</li>
+              <li>Meesterschap: groei zichtbaar maken</li>
+              <li>Zingeving: waarom doen we dit?</li>
+            </ul>
+            <h3>Toepassing in PeopleTree</h3>
+            <ul>
+              <li>Team-ontwikkeling via trainingsdoelen</li>
+              <li>Transparant skill-overzicht per medewerker</li>
+            </ul>
+          `
+        },
+
+        // Processen
+        {
+          id:"p-onboarding",
+          collection:"processen",
+          type:"doc",
+          title:"Proces: Onboarding (HR)",
+          meta:["HR","Template","v1.0"],
+          summary:"Standaard onboarding flow met momenten, roles en acties.",
+          content: `
+            <h3>Stappen</h3>
+            <ul>
+              <li>Account + rol + afdeling toewijzen</li>
+              <li>Trainingen: AVG, security, tools</li>
+              <li>30/60/90 dagen check-ins</li>
+            </ul>
+            <h3>Privacy</h3>
+            <ul>
+              <li>Noteer alleen werkrelevante informatie</li>
+              <li>Beperk inzage (teamlead/HR)</li>
+            </ul>
+          `
+        },
+        {
+          id:"p-dpia",
+          collection:"processen",
+          type:"doc",
+          title:"Document: DPIA template (PeopleTree)",
+          meta:["Privacy","AVG","Template"],
+          summary:"Voor nieuwe features met verhoogd risico.",
+          content: `
+            <h3>Wanneer?</h3>
+            <ul>
+              <li>Nieuwe HR-features met profiling/evaluatie</li>
+              <li>Grootschalige verwerking</li>
+            </ul>
+            <h3>Inhoud</h3>
+            <ul>
+              <li>Doel & grondslag</li>
+              <li>Risico’s + maatregelen</li>
+              <li>Rest-risico + besluit</li>
+            </ul>
+          `
+        },
+
+        // Jaararchief
+        {
+          id:"y-2024",
+          collection:"jaararchief",
+          type:"year",
+          title:"Jaaroverzicht 2024 (archief)",
+          meta:["Archief","Rapport","2024"],
+          summary:"Belangrijkste trainingen, initiatieven en evaluaties van 2024.",
+          content: `
+            <h3>Highlights 2024</h3>
+            <ul>
+              <li>Security awareness programma</li>
+              <li>Nieuwe onboarding flow</li>
+              <li>Teamlead feedback training</li>
+            </ul>
+            <h3>Lessons learned</h3>
+            <ul>
+              <li>Maak groei zichtbaar per afdeling</li>
+              <li>Standaardiseer templates</li>
+            </ul>
+          `
+        },
+        {
+          id:"y-2023",
+          collection:"jaararchief",
+          type:"year",
+          title:"Jaaroverzicht 2023 (archief)",
+          meta:["Archief","Rapport","2023"],
+          summary:"Voorafgaande jaarstukken en documentatie.",
+          content: `
+            <h3>Highlights 2023</h3>
+            <ul>
+              <li>Start kennisbank structuur</li>
+              <li>Introductie basis reviews</li>
+            </ul>
+          `
+        }
+      ]
+    };
+
+    const collectionsEl = document.getElementById('collections');
+    const itemsEl = document.getElementById('items');
+    const q = document.getElementById('q');
+    const chips = [...document.querySelectorAll('.chip[data-type]')];
+
+    let activeCollection = "trainingen";
+    let activeType = "all";
+
+    function badgeFor(type){
+      if (type === "train") return { cls:"badge train", label:"Training" };
+      if (type === "lit") return { cls:"badge lit", label:"Literatuur" };
+      if (type === "year") return { cls:"badge year", label:"Archief" };
+      return { cls:"badge doc", label:"Document" };
+    }
+
+    function renderCollections(){
+      collectionsEl.innerHTML = "";
+      DATA.collections.forEach(c => {
+        const el = document.createElement('div');
+        el.className = "collection";
+        el.setAttribute('data-id', c.id);
+        el.innerHTML = `
+          <div class="top">
+            <b>${c.icon} ${c.name}</b>
+            <span class="pill">${c.count}</span>
+          </div>
+          <div class="muted" style="margin-top:6px;font-size:12px">${c.desc}</div>
+        `;
+        el.addEventListener('click', () => {
+          activeCollection = c.id;
+          renderItems();
+          // visuele hint: scroll naar items
+          itemsEl.scrollIntoView({behavior:"smooth", block:"start"});
+        });
+        collectionsEl.appendChild(el);
+      });
+    }
+
+    function renderItems(){
+      const query = (q?.value || "").trim().toLowerCase();
+      itemsEl.innerHTML = "";
+
+      const filtered = DATA.items.filter(it => {
+        const inCollection = it.collection === activeCollection;
+        const inType = activeType === "all" ? true : it.type === activeType;
+        const hay = (it.title + " " + it.summary + " " + it.meta.join(" ")).toLowerCase();
+        const inSearch = hay.includes(query);
+        return inCollection && inType && inSearch;
+      });
+
+      if (!filtered.length){
+        const empty = document.createElement('div');
+        empty.className = "item";
+        empty.innerHTML = `
+          <div class="top">
+            <div class="title">Geen resultaten</div>
+            <span class="badge">Tip</span>
+          </div>
+          <p>Probeer een andere zoekterm of kies een andere collectie.</p>
+        `;
+        itemsEl.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach(it => {
+        const b = badgeFor(it.type);
+        const el = document.createElement('div');
+        el.className = "item";
+        el.innerHTML = `
+          <div class="top">
+            <div class="title">${it.title}</div>
+            <span class="${b.cls}">${b.label}</span>
+          </div>
+          <p>${it.summary}</p>
+          <div class="muted" style="margin-top:8px;font-size:11px">Tags: ${it.meta.join(" • ")}</div>
+        `;
+        el.addEventListener('click', ()=> openItem(it));
+        itemsEl.appendChild(el);
+      });
+    }
+
+    function openItem(it){
+      document.getElementById('viewer').style.display = "block";
+      document.getElementById('vHint').style.display = "none";
+      document.getElementById('vTitle').textContent = it.title;
+
+      const b = badgeFor(it.type);
+      document.getElementById('vMeta').innerHTML = `
+        <span>Collectie: ${labelCollection(it.collection)}</span>
+        <span>${b.label}</span>
+        ${it.meta.map(m => `<span>${m}</span>`).join("")}
+      `;
+      document.getElementById('vContent').innerHTML = it.content;
+
+      openModal(it);
+    }
+
+    function labelCollection(id){
+      const c = DATA.collections.find(x => x.id === id);
+      return c ? c.name : id;
+    }
+
+    // Filters
+    chips.forEach(ch => ch.addEventListener('click', () => {
+      chips.forEach(x => x.classList.remove('on'));
+      ch.classList.add('on');
+      activeType = ch.dataset.type;
+      renderItems();
+    }));
+
+    // Search
+    q?.addEventListener('input', renderItems);
+
+    // Modal
+    const modal = document.getElementById('modal');
+    const mClose = document.getElementById('mClose');
+    const mCopy = document.getElementById('mCopy');
+
+    function openModal(it){
+      modal.classList.add('on');
+      document.getElementById('mTitle').textContent = it.title;
+
+      const b = badgeFor(it.type);
+      document.getElementById('mMeta').innerHTML = `
+        <span>Collectie: ${labelCollection(it.collection)}</span>
+        <span>${b.label}</span>
+        ${it.meta.map(m => `<span>${m}</span>`).join("")}
+      `;
+      document.getElementById('mContent').innerHTML = it.content;
+      modal.setAttribute('data-open-id', it.id);
+    }
+    function closeModal(){ modal.classList.remove('on'); }
+
+    mClose.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+    mCopy.addEventListener('click', async () => {
+      const id = modal.getAttribute('data-open-id');
+      const it = DATA.items.find(x => x.id === id);
+      if (!it) return;
+      const text = `${it.title}\n\nCollectie: ${labelCollection(it.collection)}\nType: ${it.type}\nTags: ${it.meta.join(", ")}\n\n${stripHtml(it.content)}`;
+      try{
+        await navigator.clipboard.writeText(text);
+        alert('Gekopieerd naar klembord.');
+      }catch(e){
+        alert('Kopiëren niet gelukt in deze browser (demo).');
+      }
+    });
+
+    function stripHtml(html){
+      const d = document.createElement('div');
+      d.innerHTML = html;
+      return (d.textContent || d.innerText || '').trim();
+    }
+
+    // Top button
+    document.getElementById('btnAdd')?.addEventListener('click', () => {
+      alert("Demo: toevoegen (later) — denk aan: upload PDF, markdown editor, of link naar externe bron.");
+    });
+
+    // init
+    renderCollections();
+    renderItems();
+    // open default item for instant clarity
+    const first = DATA.items.find(x => x.collection === activeCollection);
+    if (first) openItem(first);
+  </script>
+</body>
+</html>

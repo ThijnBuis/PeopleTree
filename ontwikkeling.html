@@ -1,0 +1,1052 @@
+<!-- ontwikkeling.html (AANGEPAST: HR-metrics + ziekteverzuim) -->
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>PeopleTree • Ontwikkeling</title>
+  <style>
+    :root{
+      --bg:#f6fbf8;
+      --panel:#ffffff;
+      --text:#0f2a1f;
+      --muted:#577066;
+      --line:#d9ebe3;
+      --brand:#1f8a5b;
+      --brand2:#22a06a;
+      --brandSoft:#e7f6ef;
+      --warn:#b45309;
+      --warnSoft:#fff7ed;
+      --danger:#b91c1c;
+      --dangerSoft:#fef2f2;
+      --shadow: 0 10px 30px rgba(16, 42, 31, .08);
+      --radius:18px;
+      --radiusSm:14px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 600px at 20% -10%, rgba(31,138,91,.18), transparent 55%),
+        radial-gradient(900px 500px at 95% 0%, rgba(34,160,106,.14), transparent 50%),
+        var(--bg);
+    }
+    a{color:inherit;text-decoration:none}
+
+    /* TOP NAV */
+    .topnav{
+      position:sticky; top:0; z-index:50;
+      background: rgba(255,255,255,.82);
+      backdrop-filter: blur(10px);
+      border-bottom:1px solid var(--line);
+      box-shadow: 0 8px 24px rgba(16,42,31,.06);
+    }
+    .topnav .wrap{
+      max-width:1200px;
+      margin:0 auto;
+      padding:14px 16px;
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      min-width: 210px;
+    }
+    .logo{
+      width:38px;height:38px;border-radius:14px;
+      background: linear-gradient(135deg, var(--brand), var(--brand2));
+      display:grid;place-items:center;
+      color:#fff;font-weight:900;letter-spacing:.5px;
+      box-shadow: 0 10px 20px rgba(31,138,91,.25);
+    }
+    .brand .name{line-height:1.1}
+    .brand .name b{display:block;font-size:14px}
+    .brand .name small{color:var(--muted);font-size:12px}
+
+    .nav{
+      display:flex; gap:8px; flex-wrap:wrap;
+      margin-left:10px;
+    }
+    .nav a{
+      display:flex; align-items:center; gap:8px;
+      padding:10px 12px;
+      border-radius: 999px;
+      border:1px solid transparent;
+      color:var(--muted);
+      background: rgba(255,255,255,.55);
+    }
+    .nav a:hover{border-color:var(--line); background: rgba(255,255,255,.9)}
+    .nav a.active{
+      color:var(--text);
+      border-color: rgba(31,138,91,.25);
+      background: var(--panel);
+      box-shadow: 0 10px 24px rgba(16, 42, 31, .06);
+    }
+    .nav .pill{
+      margin-left:6px;
+      font-size:11px;
+      padding:3px 8px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      color:var(--muted);
+      background: rgba(255,255,255,.75);
+    }
+
+    .actions{margin-left:auto; display:flex; gap:10px; align-items:center}
+    .input{
+      display:flex; align-items:center; gap:10px;
+      border:1px solid var(--line);
+      background: var(--panel);
+      border-radius: 999px;
+      padding:10px 12px;
+      min-width: 280px;
+    }
+    .input input{
+      border:none; outline:none; width:100%;
+      background:transparent;
+      font-size:13px;
+      color:var(--text);
+    }
+    .btn{
+      border:1px solid var(--line);
+      background: var(--panel);
+      border-radius: 999px;
+      padding:10px 12px;
+      font-size:13px;
+      cursor:pointer;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      white-space:nowrap;
+    }
+    .btn.primary{
+      border-color: rgba(31,138,91,.28);
+      background: linear-gradient(135deg, rgba(31,138,91,.12), rgba(34,160,106,.10));
+    }
+    .btn:hover{box-shadow: 0 10px 24px rgba(16,42,31,.06)}
+
+    /* PAGE */
+    .page{
+      max-width:1200px;
+      margin:0 auto;
+      padding:16px;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+    }
+    .header{
+      display:flex; align-items:flex-end; justify-content:space-between;
+      gap:12px;
+    }
+    .header h1{margin:0;font-size:20px}
+    .header p{margin:4px 0 0 0;color:var(--muted);font-size:13px}
+    .card{
+      background: rgba(255,255,255,.82);
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding:14px;
+      backdrop-filter: blur(8px);
+    }
+    .h3{margin:0 0 10px 0; font-size:15px}
+    .muted{color:var(--muted)}
+    .sub{font-size:12px; color:var(--muted); margin-top:-6px}
+
+    /* Tabs */
+    .tabs{
+      display:flex; gap:8px; flex-wrap:wrap;
+      margin-bottom:10px;
+    }
+    .tab{
+      font-size:12px;
+      padding:9px 12px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.75);
+      color:var(--muted);
+      cursor:pointer;
+      user-select:none;
+    }
+    .tab.active{
+      background: var(--panel);
+      color: var(--text);
+      border-color: rgba(31,138,91,.25);
+      box-shadow: 0 10px 24px rgba(16, 42, 31, .06);
+      font-weight:800;
+    }
+    .section{display:none}
+    .section.active{display:block}
+
+    /* KPI */
+    .kpis{
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap:12px;
+      margin-top:10px;
+    }
+    .kpi{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.7);
+      border-radius: var(--radius);
+      padding:12px;
+      position:relative;
+      overflow:hidden;
+    }
+    .kpi .val{font-size:20px;font-weight:900}
+    .kpi .lbl{font-size:12px;color:var(--muted);margin-top:4px}
+    .kpi .help{
+      margin-top:8px;
+      font-size:11px;
+      color:var(--muted);
+      line-height:1.35;
+    }
+    .progress{
+      margin-top:10px;
+      height:10px;
+      border-radius:999px;
+      background: rgba(87,112,102,.18);
+      border:1px solid rgba(87,112,102,.18);
+      overflow:hidden;
+    }
+    .progress > div{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, var(--brand), var(--brand2));
+      border-radius:999px;
+    }
+    .kpi .miniRow{
+      display:flex; gap:8px; flex-wrap:wrap;
+      margin-top:10px;
+    }
+    .pill2{
+      font-size:11px;
+      padding:4px 8px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.85);
+      color:var(--muted);
+      white-space:nowrap;
+    }
+
+    /* Layout blocks */
+    .grid2{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:14px;
+    }
+
+    /* Tables */
+    table{width:100%; border-collapse:separate; border-spacing:0 10px}
+    th{font-size:11px; text-align:left; color:var(--muted); font-weight:800; padding:0 10px}
+    td{
+      background: var(--panel);
+      border:1px solid var(--line);
+      padding:10px;
+      font-size:12px;
+      vertical-align:top;
+    }
+    td:first-child{border-radius: 12px 0 0 12px}
+    td:last-child{border-radius: 0 12px 12px 0}
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      font-size:11px;
+      padding:4px 8px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.75);
+      color:var(--muted);
+      white-space:nowrap;
+    }
+    .badge.ok{background: var(--brandSoft); border-color: rgba(31,138,91,.25); color: var(--brand); font-weight:800}
+    .badge.mid{background: var(--warnSoft); border-color: rgba(180,83,9,.25); color: var(--warn); font-weight:800}
+    .badge.low{background: var(--dangerSoft); border-color: rgba(185,28,28,.25); color: var(--danger); font-weight:800}
+
+    .note{
+      margin-top:10px;
+      border-radius: 16px;
+      border:1px solid rgba(31,138,91,.22);
+      background: linear-gradient(135deg, rgba(31,138,91,.10), rgba(34,160,106,.08));
+      padding:12px;
+    }
+    .note b{display:block; margin-bottom:6px}
+
+    /* Modal */
+    .modal{
+      position:fixed; inset:0;
+      background: rgba(15,42,31,.45);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+      z-index:80;
+    }
+    .modal.on{display:flex}
+    .modal .box{
+      width:min(920px, 100%);
+      max-height: 86vh;
+      overflow:auto;
+      background: var(--panel);
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: 0 20px 60px rgba(0,0,0,.25);
+      padding:14px;
+    }
+    .modal .head{
+      display:flex; align-items:center; gap:10px;
+      position:sticky; top:0;
+      background: var(--panel);
+      padding-bottom:10px;
+      border-bottom:1px solid var(--line);
+      z-index:2;
+    }
+    .modal .head .spacer{margin-left:auto}
+    .iconbtn{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.9);
+      border-radius: 999px;
+      padding:10px 12px;
+      cursor:pointer;
+      font-size:13px;
+      white-space:nowrap;
+    }
+
+    @media (max-width: 980px){
+      .kpis{grid-template-columns: 1fr 1fr}
+      .grid2{grid-template-columns: 1fr}
+      .actions{display:none}
+      .brand{min-width:auto}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAV -->
+  <div class="topnav">
+    <div class="wrap">
+      <div class="brand">
+        <div class="logo">PT</div>
+        <div class="name">
+          <b>PeopleTree</b>
+          <small>Verbinden • Groei • Inzicht</small>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="hoofdnavigatie">
+        <a href="organisatie.html">🌳 Organisatie</a>
+        <a href="medewerkers.html">👥 Medewerkers</a>
+        <a class="active" href="ontwikkeling.html">📈 Ontwikkeling <span class="pill">HR metrics</span></a>
+        <a href="kennisbank.html">📚 Kennisbank</a>
+      </nav>
+
+      <div class="actions">
+        <div class="input" title="Zoek op medewerker, afdeling of training">
+          <span>🔎</span>
+          <input id="q" placeholder="Zoek: 'Lisa', 'Front Office', 'AVG'…" />
+        </div>
+        <button class="btn primary" id="btnOpenDefinitions">ℹ️ Definities</button>
+        <button class="btn" id="btnOpenReport">📊 Rapport</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="page">
+    <div class="header">
+      <div>
+        <h1>Ontwikkeling van medewerkers</h1>
+        <p>Meetbaar overzicht van leren (L&amp;D) én verzuim (ziektefrequentie) voor HR.</p>
+      </div>
+      <div class="badge ok">Privacy-by-design • rolgebaseerde inzage</div>
+    </div>
+
+    <section class="card">
+      <div class="tabs" id="tabs">
+        <div class="tab active" data-target="sec-ld">L&amp;D (Training & Skills)</div>
+        <div class="tab" data-target="sec-absence">Ziekteverzuim</div>
+      </div>
+
+      <!-- =========================
+           SECTION 1: L&D
+      ========================== -->
+      <div class="section active" id="sec-ld">
+        <div class="h3">Kern KPI’s (HR-proof)</div>
+        <div class="sub">
+          Gebaseerd op meetpunten die HR en L&amp;D vaak gebruiken: completion, overdue, assessment en skills coverage.
+        </div>
+
+        <!-- KPI CARDS (met echte definities) -->
+        <div class="kpis" id="kpis">
+          <!-- injected by JS -->
+        </div>
+
+        <div class="grid2" style="margin-top:14px">
+          <!-- TRAINING OVERVIEW -->
+          <section class="card" style="box-shadow:none">
+            <div class="h3">Trainingsoverzicht</div>
+            <div class="sub">Completion &amp; overdue per training. Klik op een rij voor deelnemersdetails.</div>
+
+            <table id="trainingTable">
+              <thead>
+                <tr>
+                  <th style="width:30%">Training</th>
+                  <th style="width:16%">Type</th>
+                  <th style="width:14%">Toegewezen</th>
+                  <th style="width:14%">Afgerond (30d)</th>
+                  <th style="width:14%">Overdue</th>
+                  <th style="width:12%">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- injected by JS -->
+              </tbody>
+            </table>
+
+            <div class="note">
+              <b>Hoe dit “ergens op slaat”</b>
+              <div class="muted">
+                “Afgerond (30d)” = # afrondingen binnen 30 dagen / # toegewezen (voor die training).<br/>
+                “Overdue” = # medewerkers voorbij due date / # toegewezen. (Compliance KPI: lager is beter.)
+              </div>
+            </div>
+          </section>
+
+          <!-- SKILLS / DEPARTMENT -->
+          <section class="card" style="box-shadow:none">
+            <div class="h3">Skills coverage per afdeling</div>
+            <div class="sub">
+              Skills coverage = behaalde vereiste competenties / totale vereiste competenties (per rol/afdeling).
+            </div>
+
+            <table id="deptTable">
+              <thead>
+                <tr>
+                  <th style="width:34%">Afdeling</th>
+                  <th style="width:18%">Medewerkers</th>
+                  <th style="width:24%">Skills coverage</th>
+                  <th style="width:24%">MoM trend</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- injected by JS -->
+              </tbody>
+            </table>
+
+            <div class="note">
+              <b>Waarom dit nuttig is</b>
+              <div class="muted">
+                Hiermee kun je als HR sturen: waar is extra training nodig, en waar stijgt de competentie-dekking al.
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- =========================
+           SECTION 2: ABSENCE
+      ========================== -->
+      <div class="section" id="sec-absence">
+        <div class="h3">Ziekteverzuim KPI’s</div>
+        <div class="sub">
+          Focus op HR-standaarden: verzuimpercentage (days lost), ziekmeldingsfrequentie (spells) en gemiddelde duur.
+        </div>
+
+        <div class="kpis" id="absenceKpis">
+          <!-- injected by JS -->
+        </div>
+
+        <div class="grid2" style="margin-top:14px">
+          <!-- Department absence -->
+          <section class="card" style="box-shadow:none">
+            <div class="h3">Verzuim per afdeling</div>
+            <div class="sub">Verzuim% (days lost), frequentie en gemiddelde duur per ziekmelding.</div>
+
+            <table id="absenceDeptTable">
+              <thead>
+                <tr>
+                  <th style="width:30%">Afdeling</th>
+                  <th style="width:18%">Verzuim%</th>
+                  <th style="width:18%">Frequentie</th>
+                  <th style="width:18%">Gem. duur</th>
+                  <th style="width:16%">Signaal</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- injected by JS -->
+              </tbody>
+            </table>
+
+            <div class="note">
+              <b>Definities</b>
+              <div class="muted">
+                Verzuim% = (ziektedagen / beschikbare werkdagen) × 100.<br/>
+                Frequentie = # ziekmeldingen / # medewerkers (in periode).<br/>
+                Gem. duur = ziektedagen / # ziekmeldingen.
+              </div>
+            </div>
+          </section>
+
+          <!-- Employee absence -->
+          <section class="card" style="box-shadow:none">
+            <div class="h3">Ziektefrequentie per medewerker</div>
+            <div class="sub">Klik op een medewerker om details te openen (periodedata &amp; meldingen).</div>
+
+            <table id="absenceEmpTable">
+              <thead>
+                <tr>
+                  <th style="width:32%">Medewerker</th>
+                  <th style="width:20%">Afdeling</th>
+                  <th style="width:16%">Ziekmeldingen</th>
+                  <th style="width:16%">Zieklast (dagen)</th>
+                  <th style="width:16%">Signaal</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- injected by JS -->
+              </tbody>
+            </table>
+
+            <div class="note">
+              <b>Privacy tip (AVG)</b>
+              <div class="muted">
+                Houd verzuimregistratie feitelijk (data/duur). Geen medische details in PeopleTree.
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- MODAL: DEFINITIES -->
+  <div class="modal" id="modalDefinitions">
+    <div class="box">
+      <div class="head">
+        <strong>KPI definities (PeopleTree)</strong>
+        <div class="spacer"></div>
+        <button class="iconbtn" id="btnCloseDefinitions">✖ Sluiten</button>
+      </div>
+      <div style="padding-top:12px; line-height:1.55">
+        <div class="h3">L&amp;D</div>
+        <ul class="muted" style="margin:0 0 12px 18px">
+          <li><b>Completion rate (30 dagen)</b> = # medewerkers die binnen 30 dagen afronden / # toegewezen × 100.</li>
+          <li><b>Overdue compliance</b> = # medewerkers overdue / # toegewezen × 100. (Lager is beter.)</li>
+          <li><b>Assessment pass rate</b> = # geslaagd / # assessments afgenomen × 100.</li>
+          <li><b>Skills coverage</b> = behaalde vereiste competenties / totale vereiste competenties × 100 (per rol/afdeling).</li>
+        </ul>
+
+        <div class="h3">Ziekteverzuim</div>
+        <ul class="muted" style="margin:0 0 12px 18px">
+          <li><b>Verzuimpercentage</b> = ziektedagen / beschikbare werkdagen × 100.</li>
+          <li><b>Ziekmeldingsfrequentie</b> = # ziekmeldingen / # medewerkers (in periode).</li>
+          <li><b>Gemiddelde verzuimduur</b> = ziektedagen / # ziekmeldingen.</li>
+        </ul>
+
+        <div class="note">
+          <b>Waarom dit HR-proof is</b>
+          <div class="muted">
+            Dit zijn stuurgetallen: completion/compliance voor L&amp;D en verzuim%/frequentie/duur voor duurzame inzetbaarheid.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: RAPPORT / DETAILS -->
+  <div class="modal" id="modalReport">
+    <div class="box">
+      <div class="head">
+        <strong id="repTitle">Rapport</strong>
+        <div class="spacer"></div>
+        <button class="iconbtn" id="btnCloseReport">✖ Sluiten</button>
+      </div>
+      <div id="repBody" style="padding-top:12px; line-height:1.55"></div>
+    </div>
+  </div>
+
+  <script>
+    // ----------------------------
+    // DEMO DATA (realistic HR metrics)
+    // ----------------------------
+    const period = { label: "Laatste 30 dagen", days: 30, workdaysPerEmployee: 22 }; // simplification
+
+    // TRAININGS (assigned/completed within 30d/overdue)
+    const trainings = [
+      { id:"avg", name:"AVG & Privacy basis", type:"Compliance", assigned:34, completed30:27, overdue:3, status:"Actief" },
+      { id:"security", name:"Security & Phishing", type:"Compliance", assigned:6, completed30:5, overdue:0, status:"Bijna klaar" },
+      { id:"feedback", name:"Feedback geven", type:"Leadership", assigned:9, completed30:4, overdue:1, status:"Lopend" },
+      { id:"onboardingFO", name:"Onboarding Front Office", type:"Onboarding", assigned:7, completed30:3, overdue:2, status:"Lopend" },
+    ];
+
+    // ASSESSMENTS (pass rate)
+    const assessments = [
+      { trainingId:"avg", taken:30, passed:26 },
+      { trainingId:"security", taken:6, passed:6 },
+      { trainingId:"feedback", taken:8, passed:6 },
+      { trainingId:"onboardingFO", taken:6, passed:5 },
+    ];
+
+    // SKILLS COVERAGE per department (coverage + month-over-month delta)
+    const depts = [
+      { dept:"Front Office", employees:7, coverage:73, delta:+11 },
+      { dept:"Housekeeping", employees:10, coverage:68, delta:+6 },
+      { dept:"F&B", employees:12, coverage:71, delta:+9 },
+      { dept:"IT", employees:5, coverage:79, delta:+7 },
+    ];
+
+    // ABSENCE: department aggregated
+    // availableWorkdays = employees * workdaysPerEmployee in period
+    // absenceRate% = sickDays / availableWorkdays * 100
+    // frequency = spells / employees
+    // avgDuration = sickDays / spells
+    const absenceDept = [
+      { dept:"Front Office", employees:7, sickDays:14, spells:6 },      // frequent short
+      { dept:"Housekeeping", employees:10, sickDays:22, spells:5 },     // longer duration
+      { dept:"F&B", employees:12, sickDays:18, spells:7 },
+      { dept:"IT", employees:5, sickDays:2, spells:1 },
+    ];
+
+    // ABSENCE: employee level (for frequency visibility)
+    const absenceEmp = [
+      { name:"Lisa de Vries", dept:"Front Office", spells:2, sickDays:3, notes:"2 korte meldingen" },
+      { name:"Mohamed El Amrani", dept:"F&B", spells:1, sickDays:2, notes:"kort verzuim" },
+      { name:"Emma Jansen", dept:"Housekeeping", spells:1, sickDays:7, notes:"langere duur" },
+      { name:"Noah Smit", dept:"Front Office", spells:1, sickDays:1, notes:"1 dag" },
+      { name:"Sofia Almeida", dept:"F&B", spells:2, sickDays:4, notes:"2 meldingen" },
+      { name:"Jasper van Dijk", dept:"IT", spells:0, sickDays:0, notes:"-" },
+    ];
+
+    // ----------------------------
+    // HELPERS
+    // ----------------------------
+    function pct(n){ return Math.round(n * 100); }
+    function fmtPct(n){ return (Math.round(n * 10) / 10).toString().replace('.', ',') + "%"; }
+    function clamp(x,min,max){ return Math.max(min, Math.min(max, x)); }
+    function badge(type, text){
+      const cls = type === "ok" ? "badge ok" : (type==="mid" ? "badge mid" : "badge low");
+      return `<span class="${cls}">${text}</span>`;
+    }
+    function signalAbsence(spells, employees, avgDuration){
+      // simple demo thresholds (you can tune later):
+      // higher frequency often signals repeated short absences
+      const freq = spells / Math.max(1, employees);
+      if (freq >= 0.7) return badge("mid","Frequent");
+      if (avgDuration >= 6) return badge("mid","Lang verzuim");
+      if (freq >= 0.4) return badge("mid","Let op");
+      return badge("ok","OK");
+    }
+    function signalEmployee(spells, sickDays){
+      if (spells >= 3) return badge("low","Hoge frequentie");
+      if (spells === 2) return badge("mid","Frequent");
+      if (sickDays >= 10) return badge("mid","Lang verzuim");
+      if (spells === 0 && sickDays === 0) return badge("ok","OK");
+      return badge("ok","OK");
+    }
+
+    // ----------------------------
+    // COMPUTE KPI VALUES (HR metrics)
+    // ----------------------------
+    // Completion rate (30d) across all trainings (weighted by assigned)
+    const totalAssigned = trainings.reduce((s,t)=>s+t.assigned,0);
+    const totalCompleted30 = trainings.reduce((s,t)=>s+t.completed30,0);
+    const completionRate30 = totalCompleted30 / Math.max(1,totalAssigned);
+
+    // Overdue compliance rate (weighted)
+    const totalOverdue = trainings.reduce((s,t)=>s+t.overdue,0);
+    const overdueRate = totalOverdue / Math.max(1,totalAssigned);
+
+    // Assessment pass rate (weighted)
+    const totalTaken = assessments.reduce((s,a)=>s+a.taken,0);
+    const totalPassed = assessments.reduce((s,a)=>s+a.passed,0);
+    const passRate = totalPassed / Math.max(1,totalTaken);
+
+    // Skills coverage (choose a focus dept or org avg). We'll do org average weighted by employees
+    const totalEmp = depts.reduce((s,d)=>s+d.employees,0);
+    const skillsCoverageOrg = depts.reduce((s,d)=>s + d.coverage*d.employees,0) / Math.max(1,totalEmp);
+    const focusDept = depts.find(d=>d.dept==="Front Office") || depts[0];
+
+    // Absence KPI: org absence rate, frequency, avg duration
+    const availableWorkdaysOrg = totalEmp * period.workdaysPerEmployee;
+    const sickDaysOrg = absenceDept.reduce((s,d)=>s+d.sickDays,0);
+    const spellsOrg = absenceDept.reduce((s,d)=>s+d.spells,0);
+    const absenceRateOrg = sickDaysOrg / Math.max(1, availableWorkdaysOrg);
+    const absenceFrequencyOrg = spellsOrg / Math.max(1, totalEmp);
+    const avgDurationOrg = sickDaysOrg / Math.max(1, spellsOrg);
+
+    // ----------------------------
+    // RENDER
+    // ----------------------------
+    function renderKpis(){
+      const el = document.getElementById('kpis');
+      el.innerHTML = `
+        <div class="kpi">
+          <div class="val">${pct(completionRate30)}%</div>
+          <div class="lbl">Completion rate (30 dagen)</div>
+          <div class="progress"><div style="width:${clamp(pct(completionRate30),0,100)}%"></div></div>
+          <div class="help"># afrondingen binnen 30 dagen / # toegewezen.</div>
+          <div class="miniRow">
+            <span class="pill2">Afgerond: ${totalCompleted30}</span>
+            <span class="pill2">Toegewezen: ${totalAssigned}</span>
+          </div>
+        </div>
+
+        <div class="kpi">
+          <div class="val">${pct(overdueRate)}%</div>
+          <div class="lbl">Overdue compliance</div>
+          <div class="progress"><div style="width:${clamp(pct(overdueRate),0,100)}%"></div></div>
+          <div class="help"># overdue / # toegewezen. (Lager is beter)</div>
+          <div class="miniRow">
+            <span class="pill2">Overdue: ${totalOverdue}</span>
+            <span class="pill2">Periode: ${period.label}</span>
+          </div>
+        </div>
+
+        <div class="kpi">
+          <div class="val">${pct(passRate)}%</div>
+          <div class="lbl">Assessment pass rate</div>
+          <div class="progress"><div style="width:${clamp(pct(passRate),0,100)}%"></div></div>
+          <div class="help"># geslaagd / # assessments afgenomen.</div>
+          <div class="miniRow">
+            <span class="pill2">Geslaagd: ${totalPassed}</span>
+            <span class="pill2">Afgenomen: ${totalTaken}</span>
+          </div>
+        </div>
+
+        <div class="kpi">
+          <div class="val">${Math.round(skillsCoverageOrg)}%</div>
+          <div class="lbl">Skills coverage (organisatie)</div>
+          <div class="progress"><div style="width:${clamp(Math.round(skillsCoverageOrg),0,100)}%"></div></div>
+          <div class="help">Behaalde vereiste competenties / totaal vereist.</div>
+          <div class="miniRow">
+            <span class="pill2">Focus: ${focusDept.dept} ${focusDept.coverage}%</span>
+            <span class="pill2">MoM: ↑ ${focusDept.delta}%</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTrainingTable(){
+      const tbody = document.querySelector('#trainingTable tbody');
+      tbody.innerHTML = trainings.map(t=>{
+        const completedPct = pct(t.completed30 / Math.max(1,t.assigned));
+        const overduePct = pct(t.overdue / Math.max(1,t.assigned));
+        const statusBadge =
+          t.status.toLowerCase().includes("bijna") ? badge("ok","Bijna klaar") :
+          t.status.toLowerCase().includes("lopend") ? badge("mid","Lopend") :
+          badge("ok","Actief");
+
+        return `
+          <tr data-row="training" data-id="${t.id}" style="cursor:pointer">
+            <td>
+              <strong>${t.name}</strong>
+              <div class="muted">${t.type}</div>
+            </td>
+            <td>${t.type}</td>
+            <td>${t.assigned}</td>
+            <td>${t.completed30} <span class="muted">(${completedPct}%)</span></td>
+            <td>${t.overdue} <span class="muted">(${overduePct}%)</span></td>
+            <td>${statusBadge}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderDeptTable(){
+      const tbody = document.querySelector('#deptTable tbody');
+      tbody.innerHTML = depts.map(d=>{
+        const trend = d.delta >= 10 ? badge("ok",`↑ +${d.delta}%`) : badge("mid",`↑ +${d.delta}%`);
+        return `
+          <tr data-row="dept" data-id="${d.dept}" style="cursor:pointer">
+            <td><strong>${d.dept}</strong></td>
+            <td>${d.employees}</td>
+            <td>${d.coverage}%</td>
+            <td>${trend}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderAbsenceKpis(){
+      const el = document.getElementById('absenceKpis');
+      el.innerHTML = `
+        <div class="kpi">
+          <div class="val">${fmtPct(absenceRateOrg)}</div>
+          <div class="lbl">Verzuimpercentage (periode)</div>
+          <div class="progress"><div style="width:${clamp(Math.round(absenceRateOrg*100),0,100)}%"></div></div>
+          <div class="help">(ziektedagen / beschikbare werkdagen) × 100</div>
+          <div class="miniRow">
+            <span class="pill2">Ziektedagen: ${sickDaysOrg}</span>
+            <span class="pill2">Werkdagen: ${availableWorkdaysOrg}</span>
+          </div>
+        </div>
+
+        <div class="kpi">
+          <div class="val">${(Math.round(absenceFrequencyOrg*100)/100).toString().replace('.',',')}</div>
+          <div class="lbl">Ziekmeldingsfrequentie</div>
+          <div class="progress"><div style="width:${clamp(Math.round(absenceFrequencyOrg*100),0,100)}%"></div></div>
+          <div class="help"># ziekmeldingen / # medewerkers (in periode)</div>
+          <div class="miniRow">
+            <span class="pill2">Meldingen: ${spellsOrg}</span>
+            <span class="pill2">Medewerkers: ${totalEmp}</span>
+          </div>
+        </div>
+
+        <div class="kpi">
+          <div class="val">${(Math.round(avgDurationOrg*10)/10).toString().replace('.',',')} d</div>
+          <div class="lbl">Gemiddelde verzuimduur</div>
+          <div class="progress"><div style="width:${clamp(Math.round((avgDurationOrg/10)*100),0,100)}%"></div></div>
+          <div class="help">ziektedagen / # ziekmeldingen</div>
+          <div class="miniRow">
+            <span class="pill2">Ziektedagen: ${sickDaysOrg}</span>
+            <span class="pill2">Meldingen: ${spellsOrg}</span>
+          </div>
+        </div>
+
+        <div class="kpi">
+          <div class="val">${period.label}</div>
+          <div class="lbl">Meetperiode</div>
+          <div class="progress"><div style="width:65%"></div></div>
+          <div class="help">Standaard dashboardperiode voor trends en alerts.</div>
+          <div class="miniRow">
+            <span class="pill2">Werkdagen p.p.: ${period.workdaysPerEmployee}</span>
+            <span class="pill2">Instelbaar per klant</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAbsenceDeptTable(){
+      const tbody = document.querySelector('#absenceDeptTable tbody');
+      tbody.innerHTML = absenceDept.map(d=>{
+        const avail = d.employees * period.workdaysPerEmployee;
+        const rate = d.sickDays / Math.max(1,avail);
+        const freq = d.spells / Math.max(1,d.employees);
+        const avgDur = d.sickDays / Math.max(1,d.spells);
+        const signal = signalAbsence(d.spells, d.employees, avgDur);
+
+        return `
+          <tr data-row="absence-dept" data-id="${d.dept}" style="cursor:pointer">
+            <td><strong>${d.dept}</strong><div class="muted">${d.employees} medewerkers</div></td>
+            <td>${fmtPct(rate)}</td>
+            <td>${(Math.round(freq*100)/100).toString().replace('.',',')}</td>
+            <td>${(Math.round(avgDur*10)/10).toString().replace('.',',')} d</td>
+            <td>${signal}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderAbsenceEmpTable(){
+      const tbody = document.querySelector('#absenceEmpTable tbody');
+      tbody.innerHTML = absenceEmp.map(e=>{
+        return `
+          <tr data-row="absence-emp" data-id="${e.name}" style="cursor:pointer">
+            <td><strong>${e.name}</strong><div class="muted">${e.notes}</div></td>
+            <td>${e.dept}</td>
+            <td>${e.spells}</td>
+            <td>${e.sickDays}</td>
+            <td>${signalEmployee(e.spells, e.sickDays)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ----------------------------
+    // SEARCH (filters across visible tables)
+    // ----------------------------
+    const q = document.getElementById('q');
+    function applySearch(){
+      const s = (q?.value || '').trim().toLowerCase();
+      // only filter tables that exist
+      const rows = document.querySelectorAll('tbody tr');
+      rows.forEach(r=>{
+        const hay = r.textContent.toLowerCase();
+        r.style.display = hay.includes(s) ? '' : 'none';
+      });
+    }
+    q?.addEventListener('input', applySearch);
+
+    // ----------------------------
+    // TABS
+    // ----------------------------
+    const tabs = document.querySelectorAll('.tab');
+    const sections = document.querySelectorAll('.section');
+    tabs.forEach(t => t.addEventListener('click', () => {
+      tabs.forEach(x => x.classList.remove('active'));
+      sections.forEach(s => s.classList.remove('active'));
+      t.classList.add('active');
+      document.getElementById(t.dataset.target).classList.add('active');
+      applySearch();
+    }));
+
+    // ----------------------------
+    // MODALS (Definitions + Report/Details)
+    // ----------------------------
+    const modalDefinitions = document.getElementById('modalDefinitions');
+    document.getElementById('btnOpenDefinitions')?.addEventListener('click', ()=> modalDefinitions.classList.add('on'));
+    document.getElementById('btnCloseDefinitions')?.addEventListener('click', ()=> modalDefinitions.classList.remove('on'));
+    modalDefinitions.addEventListener('click', (e)=>{ if(e.target===modalDefinitions) modalDefinitions.classList.remove('on'); });
+
+    const modalReport = document.getElementById('modalReport');
+    const repTitle = document.getElementById('repTitle');
+    const repBody = document.getElementById('repBody');
+    document.getElementById('btnOpenReport')?.addEventListener('click', ()=> {
+      repTitle.textContent = "Managementrapport (demo)";
+      repBody.innerHTML = `
+        <div class="h3">L&amp;D samenvatting</div>
+        <ul class="muted" style="margin:0 0 12px 18px">
+          <li><b>Completion rate (30d):</b> ${pct(completionRate30)}% (${totalCompleted30}/${totalAssigned})</li>
+          <li><b>Overdue compliance:</b> ${pct(overdueRate)}% (${totalOverdue} overdue)</li>
+          <li><b>Assessment pass rate:</b> ${pct(passRate)}% (${totalPassed}/${totalTaken})</li>
+          <li><b>Skills coverage (org):</b> ${Math.round(skillsCoverageOrg)}% — focus ${focusDept.dept} ${focusDept.coverage}% (↑ +${focusDept.delta}%)</li>
+        </ul>
+
+        <div class="h3">Verzuim samenvatting</div>
+        <ul class="muted" style="margin:0 0 12px 18px">
+          <li><b>Verzuimpercentage:</b> ${fmtPct(absenceRateOrg)} (${sickDaysOrg}/${availableWorkdaysOrg} werkdagen)</li>
+          <li><b>Ziekmeldingsfrequentie:</b> ${(Math.round(absenceFrequencyOrg*100)/100).toString().replace('.',',')} (meldingen/medewerker)</li>
+          <li><b>Gem. duur:</b> ${(Math.round(avgDurationOrg*10)/10).toString().replace('.',',')} dagen per ziekmelding</li>
+        </ul>
+
+        <div class="note">
+          <b>Acties (voorbeeld)</b>
+          <div class="muted">
+            1) Rond compliance af: focus op trainingen met overdue.<br/>
+            2) Zet extra support op afdelingen met lage skills coverage.<br/>
+            3) Verzuim: kijk naar hoge frequentie (korte, herhaalde meldingen) vs. lang verzuim (duur).
+          </div>
+        </div>
+      `;
+      modalReport.classList.add('on');
+    });
+    document.getElementById('btnCloseReport')?.addEventListener('click', ()=> modalReport.classList.remove('on'));
+    modalReport.addEventListener('click', (e)=>{ if(e.target===modalReport) modalReport.classList.remove('on'); });
+
+    // Row click -> details
+    document.addEventListener('click', (e)=>{
+      const tr = e.target.closest('tr[data-row]');
+      if(!tr) return;
+
+      const type = tr.getAttribute('data-row');
+      const id = tr.getAttribute('data-id');
+
+      if(type === "training"){
+        const t = trainings.find(x=>x.id===id);
+        const a = assessments.find(x=>x.trainingId===id);
+        const completedPct = pct(t.completed30 / Math.max(1,t.assigned));
+        const overduePct = pct(t.overdue / Math.max(1,t.assigned));
+        const pass = a ? pct(a.passed / Math.max(1,a.taken)) : null;
+
+        repTitle.textContent = `Training details: ${t.name}`;
+        repBody.innerHTML = `
+          <div class="h3">Kerncijfers</div>
+          <ul class="muted" style="margin:0 0 12px 18px">
+            <li><b>Toegewezen:</b> ${t.assigned}</li>
+            <li><b>Afgerond (30d):</b> ${t.completed30} (${completedPct}%)</li>
+            <li><b>Overdue:</b> ${t.overdue} (${overduePct}%)</li>
+            ${pass !== null ? `<li><b>Assessment pass rate:</b> ${pass}% (${a.passed}/${a.taken})</li>` : ``}
+          </ul>
+
+          <div class="note">
+            <b>Interpretatie</b>
+            <div class="muted">
+              Completion laat adoptie zien. Overdue is je compliance signaal.
+              Pass rate zegt iets over leerresultaat (niet alleen “gekeken”).
+            </div>
+          </div>
+        `;
+        modalReport.classList.add('on');
+      }
+
+      if(type === "dept"){
+        const d = depts.find(x=>x.dept===id);
+        repTitle.textContent = `Afdeling: ${d.dept} (skills coverage)`;
+        repBody.innerHTML = `
+          <div class="h3">Skills coverage</div>
+          <ul class="muted" style="margin:0 0 12px 18px">
+            <li><b>Medewerkers:</b> ${d.employees}</li>
+            <li><b>Coverage:</b> ${d.coverage}%</li>
+            <li><b>Trend (MoM):</b> ↑ +${d.delta}%</li>
+          </ul>
+          <div class="note">
+            <b>Actie</b>
+            <div class="muted">
+              Koppel de laagste competenties aan gerichte trainingen in de kennisbank (leerpaden per rol).
+            </div>
+          </div>
+        `;
+        modalReport.classList.add('on');
+      }
+
+      if(type === "absence-dept"){
+        const d = absenceDept.find(x=>x.dept===id);
+        const avail = d.employees * period.workdaysPerEmployee;
+        const rate = d.sickDays / Math.max(1,avail);
+        const freq = d.spells / Math.max(1,d.employees);
+        const avgDur = d.sickDays / Math.max(1,d.spells);
+
+        repTitle.textContent = `Afdeling: ${d.dept} (verzuim)`;
+        repBody.innerHTML = `
+          <div class="h3">Kerncijfers</div>
+          <ul class="muted" style="margin:0 0 12px 18px">
+            <li><b>Verzuim%:</b> ${fmtPct(rate)} (${d.sickDays}/${avail} werkdagen)</li>
+            <li><b>Frequentie:</b> ${(Math.round(freq*100)/100).toString().replace('.',',')} ziekmeldingen/medewerker</li>
+            <li><b>Gem. duur:</b> ${(Math.round(avgDur*10)/10).toString().replace('.',',')} dagen per ziekmelding</li>
+          </ul>
+          <div class="note">
+            <b>Interpretatie</b>
+            <div class="muted">
+              Hoge frequentie wijst vaak op herhaald kort verzuim. Hoge duur wijst eerder op langduriger traject.
+              (Geen medische details registreren.)
+            </div>
+          </div>
+        `;
+        modalReport.classList.add('on');
+      }
+
+      if(type === "absence-emp"){
+        const emp = absenceEmp.find(x=>x.name===id);
+        repTitle.textContent = `Medewerker: ${emp.name} (verzuim)`;
+        repBody.innerHTML = `
+          <div class="h3">Periode: ${period.label}</div>
+          <ul class="muted" style="margin:0 0 12px 18px">
+            <li><b>Afdeling:</b> ${emp.dept}</li>
+            <li><b>Ziekmeldingen:</b> ${emp.spells}</li>
+            <li><b>Zieklast:</b> ${emp.sickDays} dagen</li>
+            <li><b>Signaal:</b> ${stripHtml(signalEmployee(emp.spells, emp.sickDays))}</li>
+          </ul>
+          <div class="note">
+            <b>Let op (AVG)</b>
+            <div class="muted">
+              Leg alleen vast: datum, duur, en administratieve status. Geen diagnose/medische informatie.
+            </div>
+          </div>
+        `;
+        modalReport.classList.add('on');
+      }
+    });
+
+    function stripHtml(html){
+      const d = document.createElement('div');
+      d.innerHTML = html;
+      return (d.textContent || d.innerText || '').trim();
+    }
+
+    // ----------------------------
+    // INIT
+    // ----------------------------
+    renderKpis();
+    renderTrainingTable();
+    renderDeptTable();
+
+    renderAbsenceKpis();
+    renderAbsenceDeptTable();
+    renderAbsenceEmpTable();
+  </script>
+</body>
+</html>

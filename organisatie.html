@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PeopleTree | Organisatie</title>
+
+<style>
+:root{
+  --green:#2f6f5f;
+  --green-soft:#6fbf9b;
+  --cream:#f6f9f7;
+  --card:#ffffff;
+  --text:#123128;
+  --muted:#6b7f78;
+  --line:#e0ebe6;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+
+body{
+  margin:0;
+  font-family:Inter,"Segoe UI",Arial,sans-serif;
+  background:
+    radial-gradient(circle at 10% 10%, rgba(111,191,155,.14), transparent 40%),
+    repeating-linear-gradient(135deg, rgba(47,111,95,.04) 0 1px, transparent 1px 20px),
+    var(--cream);
+  color:var(--text);
+}
+
+/* TOPBAR */
+.topbar{
+  position:sticky;
+  top:0;
+  z-index:10;
+  background:rgba(246,249,247,.9);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.topbarInner{
+  max-width:1200px;
+  margin:auto;
+  padding:18px 28px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.nav a{
+  margin-left:22px;
+  text-decoration:none;
+  font-size:14px;
+  color:var(--muted);
+}
+.nav a.active{
+  color:var(--green);
+  font-weight:600;
+}
+
+/* PAGE */
+.container{
+  max-width:1200px;
+  margin:auto;
+  padding:40px 28px;
+}
+
+/* HEADER */
+.header{
+  margin-bottom:28px;
+}
+.header h1{margin:0;font-size:30px}
+.header p{
+  margin-top:10px;
+  max-width:760px;
+  color:var(--muted);
+  line-height:1.6;
+}
+
+/* ===== ORG TREE (VISUEEL) ===== */
+.orgTreeWrap{
+  margin:26px 0 60px;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:28px;
+  padding:28px 20px;
+}
+
+/* horizontaal scrollbaar op kleine schermen */
+.orgTreeScroll{
+  overflow:auto;
+  padding:6px 10px 14px;
+}
+
+/* boom */
+.orgTree{
+  display:flex;
+  justify-content:center;
+  min-width:980px; /* zorgt voor ruimte voor lijnen */
+}
+
+/* UL boomstructuur */
+.orgTree ul{
+  padding-top:20px;
+  position:relative;
+  display:flex;
+  justify-content:center;
+  gap:28px;
+  list-style:none;
+  margin:0;
+  padding-left:0;
+}
+
+/* verbindingslijnen verticaal/horizontaal */
+.orgTree li{
+  position:relative;
+  padding:20px 12px 0;
+  text-align:center;
+}
+
+/* horizontale lijn boven children */
+.orgTree li::before,
+.orgTree li::after{
+  content:'';
+  position:absolute;
+  top:0;
+  right:50%;
+  border-top:2px solid var(--line);
+  width:50%;
+  height:20px;
+}
+.orgTree li::after{
+  right:auto;
+  left:50%;
+  border-left:2px solid var(--line);
+}
+
+/* eerste/laatste kind correctie */
+.orgTree li:only-child::before,
+.orgTree li:only-child::after{
+  display:none;
+}
+.orgTree li:only-child{
+  padding-top:0;
+}
+.orgTree li:first-child::before,
+.orgTree li:last-child::after{
+  border:none;
+}
+.orgTree li:last-child::before{
+  border-right:2px solid var(--line);
+  border-radius:0 10px 0 0;
+}
+.orgTree li:first-child::after{
+  border-radius:10px 0 0 0;
+}
+
+/* verticale lijn naar children */
+.orgTree ul ul::before{
+  content:'';
+  position:absolute;
+  top:0;
+  left:50%;
+  border-left:2px solid var(--line);
+  width:0;
+  height:20px;
+}
+
+/* Node (persoon) */
+.node{
+  display:inline-flex;
+  align-items:center;
+  gap:12px;
+  padding:14px 16px;
+  border-radius:18px;
+  background:var(--cream);
+  border:1px solid var(--line);
+  cursor:pointer;
+  transition:transform .2s ease, background .2s ease, border-color .2s ease;
+  position:relative;
+  user-select:none;
+}
+.node:hover{
+  transform:translateY(-2px);
+  background:rgba(47,111,95,.06);
+  border-color:rgba(47,111,95,.25);
+}
+
+/* avatar */
+.avatar{
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  background:linear-gradient(135deg,var(--green),var(--green-soft));
+  color:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:700;
+}
+.nodeText{
+  text-align:left;
+}
+.nodeText strong{
+  display:block;
+  font-size:14px;
+  line-height:1.2;
+}
+.nodeText span{
+  display:block;
+  font-size:12px;
+  color:var(--muted);
+  margin-top:2px;
+}
+
+/* tooltip */
+.tooltip{
+  position:absolute;
+  left:50%;
+  bottom:calc(100% + 12px);
+  transform:translateX(-50%);
+  width:280px;
+  max-width:320px;
+  background:#ffffff;
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:14px 14px 12px;
+  box-shadow:0 18px 46px rgba(0,0,0,.14);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .18s ease, transform .18s ease;
+  z-index:20;
+}
+.tooltip::after{
+  content:"";
+  position:absolute;
+  top:100%;
+  left:50%;
+  transform:translateX(-50%);
+  border:10px solid transparent;
+  border-top-color:#ffffff;
+}
+.node:hover .tooltip{
+  opacity:1;
+  transform:translateX(-50%) translateY(-2px);
+}
+.tipTitle{
+  font-size:13px;
+  color:var(--green);
+  font-weight:700;
+  margin-bottom:6px;
+}
+.tipText{
+  font-size:13px;
+  color:var(--text);
+  line-height:1.5;
+}
+.tipMeta{
+  margin-top:8px;
+  font-size:12px;
+  color:var(--muted);
+}
+
+/* Legenda */
+.legend{
+  margin-top:16px;
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  color:var(--muted);
+  font-size:13px;
+}
+.pill{
+  padding:8px 12px;
+  border-radius:999px;
+  background:rgba(47,111,95,.10);
+  color:var(--green);
+  border:1px solid rgba(47,111,95,.12);
+}
+
+/* ===== TEAM SECTIONS (zelfde als eerder) ===== */
+.teamSection{ margin-bottom:80px; }
+.teamCard{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:28px;
+  padding:36px;
+}
+.teamHeader h2{ margin:0; font-size:26px; }
+.teamHeader p{
+  margin:10px 0 20px;
+  color:var(--muted);
+  max-width:720px;
+}
+.grid{
+  display:grid;
+  grid-template-columns:2fr 1fr;
+  gap:30px;
+}
+@media(max-width:900px){ .grid{grid-template-columns:1fr} }
+.block{
+  background:var(--cream);
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:22px;
+  margin-bottom:22px;
+}
+.block h3{ margin:0 0 14px; font-size:16px; }
+.list div{
+  padding:10px 0;
+  border-bottom:1px solid var(--line);
+  font-size:14px;
+}
+.list div:last-child{ border:none; }
+.meta{ font-size:14px; color:var(--muted); }
+</style>
+</head>
+
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbarInner">
+    <strong>🌳 PeopleTree</strong>
+    <div class="nav">
+      <a href="dashboard.html">Dashboard</a>
+      <a class="active" href="#">Organisatie</a>
+      <a href="medewerkers.html">Medewerkers</a>
+      <a href="ontwikkeling.html">Ontwikkeling</a>
+      <a href="kennisbank.html">Kennisbank</a>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <h1 id="orgName">–</h1>
+    <p>
+      Hieronder zie je de organisatie als PeopleTree: wie aan wie rapporteert en
+      hoe teams met elkaar verbonden zijn. Hover over een persoon voor een korte,
+      positieve duiding en verantwoordelijkheden. Klik om door te gaan.
+    </p>
+  </div>
+
+  <!-- ORG TREE (VISUEEL) -->
+  <div class="orgTreeWrap">
+    <div class="orgTreeScroll">
+      <div class="orgTree">
+        <ul>
+          <!-- ROOT: DIRECTIE -->
+          <li>
+            <div class="node" onclick="openProfile('Emma van Leeuwen')">
+              <div class="avatar">E</div>
+              <div class="nodeText">
+                <strong>Emma van Leeuwen</strong>
+                <span>General Manager</span>
+              </div>
+              <div class="tooltip">
+                <div class="tipTitle">🌟 Rust & richting</div>
+                <div class="tipText">
+                  Emma bewaakt de koers, cultuur en samenhang.
+                  Ze is verantwoordelijk voor strategische keuzes en de verbinding tussen teams.
+                </div>
+                <div class="tipMeta">Klik om ID-kaart te openen</div>
+              </div>
+            </div>
+
+            <!-- CHILDREN: DEPARTMENTS -->
+            <ul>
+              <li>
+                <div class="node" onclick="go('hr')">
+                  <div class="avatar">H</div>
+                  <div class="nodeText">
+                    <strong>Sarah El Amrani</strong>
+                    <span>HR Medewerker</span>
+                  </div>
+                  <div class="tooltip">
+                    <div class="tipTitle">💚 Mens & cultuur</div>
+                    <div class="tipText">
+                      Sarah zorgt dat ontwikkeling en welzijn zichtbaar blijven.
+                      Verantwoordelijk voor learning, cultuurinitiatieven en HR-processen.
+                    </div>
+                    <div class="tipMeta">Klik om naar HR-context te gaan</div>
+                  </div>
+                </div>
+                <ul>
+                  <li>
+                    <div class="node" onclick="go('hr')">
+                      <div class="avatar">H</div>
+                      <div class="nodeText">
+                        <strong>HR</strong>
+                        <span>Teamcontext</span>
+                      </div>
+                      <div class="tooltip">
+                        <div class="tipTitle">📚 Kennis & ontwikkeling</div>
+                        <div class="tipText">
+                          Trainingen, beleid en kennisbronnen voor People & Culture.
+                        </div>
+                        <div class="tipMeta">Klik om te openen</div>
+                      </div>
+                    </div>
+                  </li>
+                </ul>
+              </li>
+
+              <li>
+                <div class="node" onclick="go('frontoffice')">
+                  <div class="avatar">T</div>
+                  <div class="nodeText">
+                    <strong>Tom de Vries</strong>
+                    <span>Front Office Manager</span>
+                  </div>
+                  <div class="tooltip">
+                    <div class="tipTitle">✨ Service-anker</div>
+                    <div class="tipText">
+                      Tom bewaakt de gastbeleving aan de voorkant.
+                      Verantwoordelijk voor servicekwaliteit, communicatie en planning.
+                    </div>
+                    <div class="tipMeta">Klik om naar Front Office-context te gaan</div>
+                  </div>
+                </div>
+                <ul>
+                  <li>
+                    <div class="node" onclick="openProfile('Lisa Jansen')">
+                      <div class="avatar">L</div>
+                      <div class="nodeText">
+                        <strong>Lisa Jansen</strong>
+                        <span>Front Office Medewerker</span>
+                      </div>
+                      <div class="tooltip">
+                        <div class="tipTitle">😊 Gastcontact</div>
+                        <div class="tipText">
+                          Lisa maakt het verschil in de eerste minuten.
+                          Verantwoordelijk voor ontvangst, check-in/out en gastvragen.
+                        </div>
+                        <div class="tipMeta">Klik om ID-kaart te openen</div>
+                      </div>
+                    </div>
+                  </li>
+                  <li>
+                    <div class="node" onclick="go('frontoffice')">
+                      <div class="avatar">F</div>
+                      <div class="nodeText">
+                        <strong>Front Office</strong>
+                        <span>Teamcontext</span>
+                      </div>
+                      <div class="tooltip">
+                        <div class="tipTitle">⭐ Reviews & routines</div>
+                        <div class="tipText">
+                          Trainingen, kennis en gastreviews voor de Front Office.
+                        </div>
+                        <div class="tipMeta">Klik om te openen</div>
+                      </div>
+                    </div>
+                  </li>
+                </ul>
+              </li>
+
+              <li>
+                <div class="node" onclick="go('fb')">
+                  <div class="avatar">M</div>
+                  <div class="nodeText">
+                    <strong>Mark van Dongen</strong>
+                    <span>F&B Manager</span>
+                  </div>
+                  <div class="tooltip">
+                    <div class="tipTitle">🔥 Energie & uitvoering</div>
+                    <div class="tipText">
+                      Mark houdt tempo en kwaliteit hoog.
+                      Verantwoordelijk voor serviceflow, samenwerking en operationele aansturing.
+                    </div>
+                    <div class="tipMeta">Klik om naar F&B-context te gaan</div>
+                  </div>
+                </div>
+                <ul>
+                  <li>
+                    <div class="node" onclick="openProfile('Noah Peters')">
+                      <div class="avatar">N</div>
+                      <div class="nodeText">
+                        <strong>Noah Peters</strong>
+                        <span>F&B Medewerker</span>
+                      </div>
+                      <div class="tooltip">
+                        <div class="tipTitle">🍽️ Servicekwaliteit</div>
+                        <div class="tipText">
+                          Noah zorgt voor consistente service.
+                          Verantwoordelijk voor service, teamwork op de vloer en gastbeleving.
+                        </div>
+                        <div class="tipMeta">Klik om ID-kaart te openen</div>
+                      </div>
+                    </div>
+                  </li>
+                  <li>
+                    <div class="node" onclick="go('fb')">
+                      <div class="avatar">F</div>
+                      <div class="nodeText">
+                        <strong>Food & Beverage</strong>
+                        <span>Teamcontext</span>
+                      </div>
+                      <div class="tooltip">
+                        <div class="tipTitle">📘 SOP’s & training</div>
+                        <div class="tipText">
+                          Kennisbronnen, trainingen en teamafspraken voor F&B.
+                        </div>
+                        <div class="tipMeta">Klik om te openen</div>
+                      </div>
+                    </div>
+                  </li>
+                </ul>
+              </li>
+
+              <li>
+                <div class="node" onclick="go('housekeeping')">
+                  <div class="avatar">R</div>
+                  <div class="nodeText">
+                    <strong>Ricardo Montez</strong>
+                    <span>Housekeeping Manager</span>
+                  </div>
+                  <div class="tooltip">
+                    <div class="tipTitle">🧼 Rust & kwaliteit</div>
+                    <div class="tipText">
+                      Ricardo bewaakt structuur en kwaliteit.
+                      Verantwoordelijk voor planning, werkdrukbalans en kwaliteitschecks.
+                    </div>
+                    <div class="tipMeta">Klik om naar Housekeeping-context te gaan</div>
+                  </div>
+                </div>
+                <ul>
+                  <li>
+                    <div class="node" onclick="go('housekeeping')">
+                      <div class="avatar">H</div>
+                      <div class="nodeText">
+                        <strong>Housekeeping</strong>
+                        <span>Teamcontext</span>
+                      </div>
+                      <div class="tooltip">
+                        <div class="tipTitle">🧭 Continu verbeteren</div>
+                        <div class="tipText">
+                          Trainingen, routines en feedback voor Housekeeping.
+                        </div>
+                        <div class="tipMeta">Klik om te openen</div>
+                      </div>
+                    </div>
+                  </li>
+                </ul>
+              </li>
+
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span class="pill">Hover = positieve duiding</span>
+      <span class="pill">Klik persoon = ID-kaart</span>
+      <span class="pill">Klik teamcontext = teamomgeving</span>
+    </div>
+  </div>
+
+  <!-- DIRECTIE -->
+  <section class="teamSection" id="directie">
+    <div class="teamCard">
+      <div class="teamHeader">
+        <h2>Directie</h2>
+        <p>
+          De directie bepaalt de koers van de organisatie en bewaakt
+          samenhang tussen mensen, cultuur en strategie.
+        </p>
+      </div>
+
+      <div class="grid">
+        <div>
+          <div class="block">
+            <h3>Verantwoordelijk</h3>
+            <div class="list">
+              <div>Emma van Leeuwen – General Manager</div>
+            </div>
+          </div>
+
+          <div class="block">
+            <h3>Focus</h3>
+            <div class="list">
+              <div>Organisatieontwikkeling</div>
+              <div>Cultuur & leiderschap</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="block">
+            <h3>Context</h3>
+            <p class="meta">
+              De directie fungeert als verbindende laag tussen strategie
+              en dagelijkse praktijk binnen alle teams.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HR -->
+  <section class="teamSection" id="hr">
+    <div class="teamCard">
+      <div class="teamHeader">
+        <h2>HR</h2>
+        <p>HR richt zich op cultuur, ontwikkeling en mensgericht leiderschap.</p>
+      </div>
+
+      <div class="grid">
+        <div>
+          <div class="block">
+            <h3>Team</h3>
+            <div class="list">
+              <div>Sarah El Amrani – HR Medewerker</div>
+            </div>
+          </div>
+
+          <div class="block">
+            <h3>Training & ontwikkeling</h3>
+            <div class="list">
+              <div>People & Culture verdieping (2024)</div>
+              <div>TSI Persoonlijkheidsanalyse (2023)</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="block">
+            <h3>Kennis & inspiratie</h3>
+            <div class="list">
+              <div>📘 Reinventing Organizations</div>
+              <div>📄 Whitepaper: Mensgericht HR</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FRONT OFFICE -->
+  <section class="teamSection" id="frontoffice">
+    <div class="teamCard">
+      <div class="teamHeader">
+        <h2>Front Office</h2>
+        <p>Het eerste contactpunt en bepalend voor gastbeleving.</p>
+      </div>
+
+      <div class="grid">
+        <div>
+          <div class="block">
+            <h3>Team</h3>
+            <div class="list">
+              <div>Tom de Vries – Manager</div>
+              <div>Lisa Jansen – Medewerker</div>
+            </div>
+          </div>
+
+          <div class="block">
+            <h3>Training & ontwikkeling</h3>
+            <div class="list">
+              <div>Gastbeleving & communicatie (2023)</div>
+              <div>Omgaan met werkdruk (2024)</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="block">
+            <h3>Feedback & reviews</h3>
+            <div class="list">
+              <div>⭐️⭐️⭐️⭐️⭐️ Gastwaardering hoog</div>
+              <div>Team ervaart sterke samenwerking</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- F&B -->
+  <section class="teamSection" id="fb">
+    <div class="teamCard">
+      <div class="teamHeader">
+        <h2>Food & Beverage</h2>
+        <p>Servicekwaliteit, tempo en samenwerking.</p>
+      </div>
+
+      <div class="grid">
+        <div>
+          <div class="block">
+            <h3>Team</h3>
+            <div class="list">
+              <div>Mark van Dongen – Manager</div>
+              <div>Noah Peters – Medewerker</div>
+            </div>
+          </div>
+
+          <div class="block">
+            <h3>Training & ontwikkeling</h3>
+            <div class="list">
+              <div>High Performance Service (2022)</div>
+              <div>Leiderschap op de vloer (2023)</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="block">
+            <h3>Kennis</h3>
+            <div class="list">
+              <div>📘 Setting the Table</div>
+              <div>📄 SOP Servicekwaliteit</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOUSEKEEPING -->
+  <section class="teamSection" id="housekeeping">
+    <div class="teamCard">
+      <div class="teamHeader">
+        <h2>Housekeeping</h2>
+        <p>Structuur, rust en kwaliteit in de organisatie.</p>
+      </div>
+
+      <div class="grid">
+        <div>
+          <div class="block">
+            <h3>Team</h3>
+            <div class="list">
+              <div>Ricardo Montez – Manager</div>
+            </div>
+          </div>
+
+          <div class="block">
+            <h3>Training & ontwikkeling</h3>
+            <div class="list">
+              <div>Werkdruk & welzijn (2023)</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="block">
+            <h3>Feedback</h3>
+            <div class="list">
+              <div>Team ervaart duidelijke structuur</div>
+              <div>Lage uitval afgelopen periode</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+document.getElementById("orgName").innerText =
+  localStorage.getItem("pt_company") || "Jouw organisatie";
+
+/* Scroll naar teamcontext */
+function go(id){
+  document.getElementById(id).scrollIntoView({behavior:"smooth"});
+}
+
+/* Klik op persoon -> ID-kaart (profile.html) */
+const peopleIndex = {
+  "Emma van Leeuwen": {name:"Emma van Leeuwen", role:"General Manager", team:"Directie", dob:"1983-07-19"},
+  "Sarah El Amrani": {name:"Sarah El Amrani", role:"HR Medewerker", team:"HR", dob:"1988-04-12"},
+  "Tom de Vries": {name:"Tom de Vries", role:"Front Office Manager", team:"Front Office", dob:"1982-09-03"},
+  "Lisa Jansen": {name:"Lisa Jansen", role:"Front Office Medewerker", team:"Front Office", dob:"1996-01-18"},
+  "Mark van Dongen": {name:"Mark van Dongen", role:"F&B Manager", team:"F&B", dob:"1985-06-22"},
+  "Noah Peters": {name:"Noah Peters", role:"F&B Medewerker", team:"F&B", dob:"1999-11-30"},
+  "Ricardo Montez": {name:"Ricardo Montez", role:"Housekeeping Manager", team:"Housekeeping", dob:"1979-03-14"}
+};
+
+function openProfile(name){
+  const p = peopleIndex[name];
+  if(!p) return;
+  localStorage.setItem("pt_profile", JSON.stringify(p));
+  location.href = "profile.html";
+}
+</script>
+
+</body>
+</html>
